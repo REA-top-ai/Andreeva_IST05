@@ -1,20 +1,29 @@
-#ifndef DASHA_BMP_H
-#define DASHA_BMP_H
+#ifndef BMP_READER_BMP_H
+#define BMP_READER_BMP_H
 
+#include "image.h"
 #include <fstream>
 
-class BMP {
+class BMP final : public Image {
 public:
     explicit BMP(const char* filename);
 
-    int width() const;
-    long long height() const;
-    void print_headers() const;
-    void print_pixel(const char* name, long long x, long long y);
+    ~BMP() override = default;
+    BMP(const BMP&) = delete;
+    BMP& operator=(const BMP&) = delete;
+
+    int width() const override;
+    long long height() const override;
+    void print_headers() const override;
+    void print_corners() override;
+    void print_pixel(const char* name, long long x, long long y) override;
     // RGB записываются через ссылки, при ошибке выбрасывается исключение.
-    void read_pixel(long long x, long long y, int& red, int& green, int& blue);
+    void read_pixel(long long x, long long y, int& red, int& green, int& blue) override;
 
 private:
+    unsigned int masks_[3]{};
+    void read_masks();
+    bool valid_format() const;
     static double calc_brightness(int red, int green, int blue);
     void read_header();
     bool read_bytes(unsigned char* bytes, int count);

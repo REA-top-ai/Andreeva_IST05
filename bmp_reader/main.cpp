@@ -1,23 +1,35 @@
 #include "bmp.h"
 
+#include "errors.h"
+#include <memory>
+#include <type_traits>
 #include <exception>
 #include <iostream>
+
+static_assert(std::is_abstract_v<Image>);
+static_assert(std::is_base_of_v<Image, BMP>);
+static_assert(!std::is_abstract_v<BMP>);
+static_assert(std::has_virtual_destructor_v<Image>);
 
 int main(int argc, char** argv) {
     const char* filename = argc > 1 ? argv[1] : "images/lena.bmp";
     try {
-        BMP bmp(filename);
-        bmp.print_headers();
-        // Координаты начинаются с нуля, поэтому вычитаю 1.
-        const long long last_x = bmp.width() - 1;
-        const long long last_y = bmp.height() - 1;
-
-        std::cout << "corner pixels:\n";
-        bmp.print_pixel("top-left", 0, 0);
-        bmp.print_pixel("top-right", last_x, 0);
-        bmp.print_pixel("bottom-left", 0, last_y);
-        bmp.print_pixel("bottom-right", last_x, last_y);
+        std::unique_ptr<Image> image = std::make_unique<BMP>(filename);
+        image->print_headers();
+        image->print_corners();
         return 0;
+    } catch (const FileOpenError& error) {
+        std::cerr << "[FileOpenError] " << error.what() << '\n';
+        return 1;
+    } catch (const FormatError& error) {
+        std::cerr << "[FormatError] " << error.what() << '\n';
+        return 1;
+    } catch (const PixelError& error) {
+        std::cerr << "[PixelError] " << error.what() << '\n';
+        return 1;
+    } catch (const ImageError& error) {
+        std::cerr << "[ImageError] " << error.what() << '\n';
+        return 1;
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return 1;
