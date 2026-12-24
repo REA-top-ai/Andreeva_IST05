@@ -6,6 +6,9 @@
 
 class BMP final : public Image {
 public:
+void method(){
+    width();
+};
     explicit BMP(const char* filename);
 
     ~BMP() override = default;
